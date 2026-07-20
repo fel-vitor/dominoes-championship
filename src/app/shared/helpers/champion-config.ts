@@ -1,100 +1,115 @@
 import type { TablesInterface } from '@core/interfaces/champion';
 
-export const FIRST_PHASE_TABLES_QUANT = 8;
-export const SECOND_PHASE_TABLES_QUANT = 6;
-export const THIRD_PHASE_TABLES_QUANT = 4;
-export const FOURTH_PHASE_TABLES_QUANT = 3;
-export const FIFTH_PHASE_TABLES_QUANT = 3;
-export const SIXTH_PHASE_TABLES_QUANT = 2;
-export const SEVENTH_PHASE_TABLES_QUANT = 1;
-export const EIGHTH_PHASE_TABLES_QUANT = 1;
-
 export const PLAYERS_TABLE_DEFAULT_QUANT = 4;
+export const PLAYERS_MAX = 48;
+export const STAGES_MAX = 8;
+export const INIT_STEP = 0;
 
-export function isFirstPhaseValid(data: TablesInterface) {
-	const eliminatedQuant = data.tables.flatMap((res) =>
-		res.filter((res) => res.status === 'ELIMINATED'),
-	);
+export const FIRST_PHASE_TABLES_QUANT = 12;
+export const SECOND_PHASE_TABLES_QUANT = 9;
+export const THIRD_PHASE_TABLES_QUANT = 7;
+export const FOURTH_PHASE_TABLES_QUANT = 5;
+export const FIFTH_PHASE_TABLES_QUANT = 4;
+export const SIXTH_PHASE_TABLES_QUANT = 3;
+export const SEVENTH_PHASE_TABLES_QUANT = 2;
+export const EIGHTH_PHASE_TABLES_QUANT = 1;
+export const NINTH_PHASE_TABLES_QUANT = 1;
 
-	if (eliminatedQuant.length === FIRST_PHASE_TABLES_QUANT) {
-		return true;
-	}
-	return false;
+const INITIAL_PHASE_ELIMINATED_PER_TABLE = 1;
+const FINAL_PHASE_ELIMINATED_PER_TABLE = 2;
+
+function getEliminatedPlayersQuant(data: TablesInterface): number {
+  return data.tables.reduce(
+    (total, table) =>
+      total + table.filter((player) => player.status === 'ELIMINATED').length,
+    0,
+  );
 }
 
-export function isSecondPhaseValid(data: TablesInterface) {
-	const eliminatedQuant = data.tables.flatMap((res) =>
-		res.filter((res) => res.status === 'ELIMINATED'),
-	);
+function isPhaseValid(
+  data: TablesInterface,
+  expectedTablesQuant: number,
+  eliminatedPerTable: number,
+): boolean {
+  const hasExpectedTablesQuant = data.tables.length === expectedTablesQuant;
 
-	if (eliminatedQuant.length === SECOND_PHASE_TABLES_QUANT) {
-		return true;
-	}
-	return false;
+  const expectedEliminatedQuant = expectedTablesQuant * eliminatedPerTable;
+
+  const eliminatedPlayersQuant = getEliminatedPlayersQuant(data);
+
+  return (
+    hasExpectedTablesQuant && eliminatedPlayersQuant === expectedEliminatedQuant
+  );
 }
 
-export function isThirdPhaseValid(data: TablesInterface) {
-	const eliminatedQuant = data.tables.flatMap((res) =>
-		res.filter((res) => res.status === 'ELIMINATED'),
-	);
-
-	if (eliminatedQuant.length === THIRD_PHASE_TABLES_QUANT) {
-		return true;
-	}
-	return false;
+export function isFirstPhaseValid(data: TablesInterface): boolean {
+  return isPhaseValid(
+    data,
+    FIRST_PHASE_TABLES_QUANT,
+    INITIAL_PHASE_ELIMINATED_PER_TABLE,
+  );
 }
 
-export function isFourthPhaseValid(data: TablesInterface) {
-	const eliminatedQuant = data.tables.flatMap((res) =>
-		res.filter((res) => res.status === 'ELIMINATED'),
-	);
-
-	if (eliminatedQuant.length === FOURTH_PHASE_TABLES_QUANT) {
-		return true;
-	}
-	return false;
+export function isSecondPhaseValid(data: TablesInterface): boolean {
+  return isPhaseValid(
+    data,
+    SECOND_PHASE_TABLES_QUANT,
+    INITIAL_PHASE_ELIMINATED_PER_TABLE,
+  );
 }
 
-export function isFifthPhaseValid(data: TablesInterface) {
-	const eliminatedQuant = data.tables.flatMap((res) =>
-		res.filter((res) => res.status === 'ELIMINATED'),
-	);
-
-	if (eliminatedQuant.length === FIFTH_PHASE_TABLES_QUANT) {
-		return true;
-	}
-	return false;
+export function isThirdPhaseValid(data: TablesInterface): boolean {
+  return isPhaseValid(
+    data,
+    THIRD_PHASE_TABLES_QUANT,
+    INITIAL_PHASE_ELIMINATED_PER_TABLE,
+  );
 }
 
-export function isSixthPhaseValid(data: TablesInterface) {
-	const eliminatedQuant = data.tables.flatMap((res) =>
-		res.filter((res) => res.status === 'ELIMINATED'),
-	);
-
-	if (eliminatedQuant.length === SIXTH_PHASE_TABLES_QUANT * 2) {
-		return true;
-	}
-	return false;
+export function isFourthPhaseValid(data: TablesInterface): boolean {
+  return isPhaseValid(
+    data,
+    FOURTH_PHASE_TABLES_QUANT,
+    INITIAL_PHASE_ELIMINATED_PER_TABLE,
+  );
 }
 
-export function isSeventhPhaseValid(data: TablesInterface) {
-	const eliminatedQuant = data.tables.flatMap((res) =>
-		res.filter((res) => res.status === 'ELIMINATED'),
-	);
-
-	if (eliminatedQuant.length === SEVENTH_PHASE_TABLES_QUANT * 2) {
-		return true;
-	}
-	return false;
+export function isFifthPhaseValid(data: TablesInterface): boolean {
+  return isPhaseValid(
+    data,
+    FIFTH_PHASE_TABLES_QUANT,
+    INITIAL_PHASE_ELIMINATED_PER_TABLE,
+  );
 }
 
-export function isEighthPhaseValid(data: TablesInterface) {
-	const eliminatedQuant = data.tables.flatMap((res) =>
-		res.filter((res) => res.status === 'ELIMINATED'),
-	);
+export function isSixthPhaseValid(data: TablesInterface): boolean {
+  return isPhaseValid(
+    data,
+    SIXTH_PHASE_TABLES_QUANT,
+    INITIAL_PHASE_ELIMINATED_PER_TABLE,
+  );
+}
 
-	if (eliminatedQuant.length === EIGHTH_PHASE_TABLES_QUANT) {
-		return true;
-	}
-	return false;
+export function isSeventhPhaseValid(data: TablesInterface): boolean {
+  return isPhaseValid(
+    data,
+    SEVENTH_PHASE_TABLES_QUANT,
+    FINAL_PHASE_ELIMINATED_PER_TABLE,
+  );
+}
+
+export function isEighthPhaseValid(data: TablesInterface): boolean {
+  return isPhaseValid(
+    data,
+    EIGHTH_PHASE_TABLES_QUANT,
+    FINAL_PHASE_ELIMINATED_PER_TABLE,
+  );
+}
+
+export function isNinthPhaseValid(data: TablesInterface): boolean {
+  return isPhaseValid(
+    data,
+    NINTH_PHASE_TABLES_QUANT,
+    INITIAL_PHASE_ELIMINATED_PER_TABLE,
+  );
 }

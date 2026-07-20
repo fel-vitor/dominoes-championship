@@ -2,6 +2,7 @@
 
 <div [formGroup]="model" class="content-page-list">
   <app-input-file
+    [inputId]="'user-image'"
     label="Upload"
     [imageSrc]="imageSrc"
     (onChangeInput)="showImageCropperDialog($event)"
@@ -11,6 +12,7 @@
   <form class="flex flex-column gap-3">
     <div class="w-full flex flex-column gap-3">
       <app-input-text formControlName="name" label="Nome" class="flex-1" />
+
       <app-input-text
         formControlName="surname"
         label="Sobrenome"
@@ -35,5 +37,14 @@
         styleClass="w-full"
       />
     </div>
+
+    <p-button
+      styleClass="w-full"
+      label="Cadastrar usuários em massa"
+      icon="fa fa-users"
+      [outlined]="true"
+      severity="secondary"
+      (onClick)="navigateToBulkRegistration()"
+    />
   </form>
 </div>

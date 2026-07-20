@@ -1,18 +1,18 @@
 import {
-	ChangeDetectionStrategy,
-	ChangeDetectorRef,
-	Component,
-	type OnInit,
-	computed,
-	inject,
-	input,
-	signal,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  type OnInit,
+  computed,
+  inject,
+  input,
+  signal,
 } from '@angular/core';
 import {
-	FormBuilder,
-	ReactiveFormsModule,
-	type UntypedFormGroup,
-	Validators,
+  FormBuilder,
+  ReactiveFormsModule,
+  type UntypedFormGroup,
+  Validators,
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import type { FileInterface } from '@core/interfaces/file';
@@ -31,165 +31,169 @@ import { FileUploadModule } from 'primeng/fileupload';
 import { finalize, take } from 'rxjs';
 
 @Component({
-	selector: 'app-user-form',
-	standalone: true,
-	imports: [
-		MainHeaderComponent,
-		InputTextComponent,
-		ReactiveFormsModule,
-		ButtonModule,
-		ProfileImageComponent,
-		FileUploadModule,
-		InputFileComponent,
-		RouterLink,
-	],
-	templateUrl: './user-form.component.html',
-	changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-user-form',
+  standalone: true,
+  imports: [
+    MainHeaderComponent,
+    InputTextComponent,
+    ReactiveFormsModule,
+    ButtonModule,
+    ProfileImageComponent,
+    FileUploadModule,
+    InputFileComponent,
+    RouterLink,
+  ],
+  templateUrl: './user-form.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class UserFormComponent extends BaseFormDirective implements OnInit {
-	private build = inject(FormBuilder);
-	private dialogService = inject(DialogService);
-	private cd = inject(ChangeDetectorRef);
-	private uploadService = inject(UploadService);
-	private userStorageService = inject(UserStorageService);
-	private router = inject(Router);
+  private build = inject(FormBuilder);
+  private dialogService = inject(DialogService);
+  private cd = inject(ChangeDetectorRef);
+  private uploadService = inject(UploadService);
+  private userStorageService = inject(UserStorageService);
+  private router = inject(Router);
 
-	protected loading = signal(false);
-	public uuid = input('');
-	protected titlePage = computed(() => (this.uuid() ? 'Editar' : 'Cadastro'));
-	override model: UntypedFormGroup = this.getModel();
+  protected loading = signal(false);
+  public uuid = input('');
+  protected titlePage = computed(() => (this.uuid() ? 'Editar' : 'Cadastro'));
+  override model: UntypedFormGroup = this.getModel();
 
-	ngOnInit(): void {
-		this.setModelData();
-	}
+  ngOnInit(): void {
+    this.setModelData();
+  }
 
-	private getModel() {
-		return this.build.group({
-			uuid: [''],
-			name: ['', Validators.required],
-			surname: [''],
-			image: [''],
-		});
-	}
+  protected navigateToBulkRegistration(): void {
+    this.router.navigate(['/user/bulk']);
+  }
 
-	protected resetImage() {
-		this.model.get('image')?.patchValue('');
-		this.cd.detectChanges();
-	}
+  private getModel() {
+    return this.build.group({
+      uuid: [''],
+      name: ['', Validators.required],
+      surname: [''],
+      image: [''],
+    });
+  }
 
-	private setModelData() {
-		if (this.uuid()) {
-			const dto = this.userStorageService.getByUuid(this.uuid());
-			if (dto) {
-				this.model.patchValue(dto);
-			}
-		}
-	}
+  protected resetImage() {
+    this.model.get('image')?.patchValue('');
+    this.cd.detectChanges();
+  }
 
-	get imageSrc() {
-		const dto = this.model.get('image')?.value;
-		if (dto?.url) {
-			return dto.url;
-		}
-		return dto;
-	}
+  private setModelData() {
+    if (this.uuid()) {
+      const dto = this.userStorageService.getByUuid(this.uuid());
+      if (dto) {
+        this.model.patchValue(dto);
+      }
+    }
+  }
 
-	override submit(): void {
-		this.loading.set(true);
-		const imageValue = this.model.get('image')?.value;
-		if (imageValue && !imageValue.public_id && !imageValue.id) {
-			this.uploadImage(imageValue);
-		} else {
-			this.save();
-		}
-	}
+  get imageSrc() {
+    const dto = this.model.get('image')?.value;
+    if (dto?.url) {
+      return dto.url;
+    }
+    return dto;
+  }
 
-	protected showImageCropperDialog(file: Event) {
-		this.dialogService
-			.open(ImageCropperDialogComponent, {
-				data: {
-					title: 'Remover jogador',
-					description: 'Você tem certeza que deseja remover este jogador?',
-					file,
-				},
-				...DIALOG_CONFIG,
-				...DIALOG_TEMPLATE.LARGE_DEFAULT,
-			})
-			.onClose.subscribe((res) => {
-				if (res) {
-					this.model.get('image')?.patchValue(res);
-					this.cd.detectChanges();
-				}
-			});
-	}
+  override submit(): void {
+    this.loading.set(true);
+    const imageValue = this.model.get('image')?.value;
+    if (imageValue && !imageValue.public_id && !imageValue.id) {
+      this.uploadImage(imageValue);
+    } else {
+      this.save();
+    }
+  }
 
-	private uploadImage(imageValue: string) {
-		this.uploadService
-			.upload(imageValue)
-			.pipe(
-				finalize(() => this.loading.set(false)),
-				take(1),
-			)
-			.subscribe({
-				next: (res) => {
-					const dto: FileInterface = {
-						url: res.secure_url,
-						id: res.public_id,
-					};
-					this.model.get('image')?.patchValue(dto);
-					this.save();
-				},
-				error: () => {
-					this.showToast({
-						severity: 'error',
-						summary: 'Error',
-						detail: 'Erro ao cadastrar a imagem',
-					});
-				},
-			});
-	}
+  protected showImageCropperDialog(file: Event) {
+    this.dialogService
+      .open(ImageCropperDialogComponent, {
+        data: {
+          title: 'Remover jogador',
+          description: 'Você tem certeza que deseja remover este jogador?',
+          file,
+        },
+        ...DIALOG_CONFIG,
+        ...DIALOG_TEMPLATE.LARGE_DEFAULT,
+      })
+      .onClose.subscribe((res) => {
+        if (res) {
+          this.model.get('image')?.patchValue(res);
+          this.cd.detectChanges();
+        }
+      });
+  }
 
-	private save() {
-		if (this.uuid()) {
-			this.putUserStorage();
-		} else {
-			this.postUserStorage();
-		}
-	}
+  private uploadImage(imageValue: string) {
+    this.uploadService
+      .upload(imageValue)
+      .pipe(
+        finalize(() => this.loading.set(false)),
+        take(1),
+      )
+      .subscribe({
+        next: (res) => {
+          const dto: FileInterface = {
+            url: res.secure_url,
+            id: res.public_id,
+          };
+          this.model.get('image')?.patchValue(dto);
+          this.save();
+        },
+        error: () => {
+          this.showToast({
+            severity: 'error',
+            summary: 'Error',
+            detail: 'Erro ao cadastrar a imagem',
+          });
+        },
+      });
+  }
 
-	private postUserStorage() {
-		this.userStorageService.post(this.model.getRawValue());
+  private save() {
+    if (this.uuid()) {
+      this.putUserStorage();
+    } else {
+      this.postUserStorage();
+    }
+  }
 
-		this.showToast({
-			severity: 'success',
-			summary: 'Cadastro',
-			detail: 'Usuário cadastrado com sucesso',
-		});
+  private postUserStorage() {
+    this.userStorageService.post(this.model.getRawValue());
 
-		this.resetForm();
-		this.loading.set(false);
-	}
+    this.showToast({
+      severity: 'success',
+      summary: 'Cadastro',
+      detail: 'Usuário cadastrado com sucesso',
+    });
 
-	private putUserStorage() {
-		this.userStorageService.put(this.model.getRawValue());
+    this.resetForm();
+    this.loading.set(false);
+  }
 
-		this.showToast({
-			severity: 'success',
-			summary: 'Editar',
-			detail: 'Usuário editado com sucesso',
-		});
+  private putUserStorage() {
+    this.userStorageService.put(this.model.getRawValue());
 
-		this.resetForm();
-		this.loading.set(false);
-	}
+    this.showToast({
+      severity: 'success',
+      summary: 'Editar',
+      detail: 'Usuário editado com sucesso',
+    });
 
-	private resetForm() {
-		const uuid = this.model.get('uuid')?.value;
+    this.resetForm();
+    this.loading.set(false);
+  }
 
-		if (uuid) {
-			this.router.navigate(['/user']);
-		}
+  private resetForm() {
+    const uuid = this.model.get('uuid')?.value;
 
-		this.onClearForm();
-	}
+    if (uuid) {
+      this.router.navigate(['/user']);
+    }
+
+    this.onClearForm();
+  }
 }

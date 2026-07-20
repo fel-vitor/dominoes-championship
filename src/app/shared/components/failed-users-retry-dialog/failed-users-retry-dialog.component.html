@@ -1,0 +1,43 @@
+<div class="retry-dialog">
+  <div class="retry-dialog__description">
+    <p>
+      Serão reenviados
+      <strong>{{ users.length }} usuário(s)</strong>
+      que apresentaram erro.
+    </p>
+
+    <p>
+      Os usuários serão processados novamente de forma independente. Caso algum
+      deles continue apresentando erro, os demais não serão interrompidos.
+    </p>
+  </div>
+
+  <div class="retry-dialog__users">
+    @for (user of users; track user.id) {
+      <div class="retry-dialog__user">
+        <strong>{{ user.name }}</strong>
+        <span>{{ user.errorMessage }}</span>
+      </div>
+    }
+  </div>
+
+  <footer class="retry-dialog__actions">
+    <p-button
+      type="button"
+      label="Cancelar"
+      [text]="true"
+      class="flex-1"
+      styleClass="w-full"
+      (onClick)="cancel()"
+    />
+
+    <p-button
+      type="button"
+      label="Reenviar usuários"
+      severity="danger"
+      class="flex-1"
+      styleClass="w-full"
+      (onClick)="confirm()"
+    />
+  </footer>
+</div>

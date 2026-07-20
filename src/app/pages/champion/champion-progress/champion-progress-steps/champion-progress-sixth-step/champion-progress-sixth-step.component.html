@@ -3,13 +3,13 @@
     class="flex flex-wrap gap-5 p-8 border-2 border-dashed surface-border border-round surface-ground"
   >
     @for (item of gridData().tables; track $index) {
-    <app-desk-card
-      [gridData]="item"
-      [index]="$index"
-      [disable]="gridData().status === 'FINALIZED'"
-      (onClickChange)="eliminatePlayer($index, $event)"
-      [isDisableChange]="false"
-    />
+      <app-desk-card
+        [gridData]="item"
+        [index]="$index"
+        [disable]="gridData().status === 'FINALIZED'"
+        (onClickChange)="eliminatePlayer($index, $event)"
+        [isDisableChange]="false"
+      />
     }
   </div>
 
@@ -44,6 +44,6 @@
 
   <app-champion-stage-summary
     [gridData]="gridData()"
-    titleClassified="Classificados (7° Fase | Semifinal)"
+    titleClassified="Classificados (7° Fase)"
   />
 </div>

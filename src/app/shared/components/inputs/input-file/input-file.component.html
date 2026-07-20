@@ -1,35 +1,35 @@
 @if (!srcPreview()) {
-<label
-  pButton
-  for="file"
-  [ngClass]="{ active: isActive() }"
-  pTooltip="Clique ou solte a imagem aqui"
-  tooltipPosition="bottom"
-  (click)="emptyValue()"
->
-  {{ label() }}
-  @if (iconVisible()) {
-  <i [class]="icon()"></i>
-  }
-</label>
-<input
-  #fileInput
-  id="file"
-  type="file"
-  class="hidden"
-  (change)="changeInput($event)"
-/>
+  <label
+    pButton
+    [for]="inputId()"
+    [ngClass]="{ active: isActive() }"
+    pTooltip="Clique ou solte a imagem aqui"
+    tooltipPosition="bottom"
+    (click)="emptyValue()"
+  >
+    {{ label() }}
+    @if (iconVisible()) {
+      <i [class]="icon()"></i>
+    }
+  </label>
+  <input
+    #fileInput
+    [id]="inputId()"
+    type="file"
+    class="hidden"
+    (change)="changeInput($event)"
+  />
 } @else {
-<app-profile-image size="xLarge" class="mb-3" [src]="srcPreview()" />
-<button
-  pButton
-  icon="fa fa-xmark"
-  [rounded]="true"
-  [raised]="true"
-  severity="danger"
-  class="absolute top-0 right-custom"
-  pTooltip="Excluir"
-  tooltipPosition="right"
-  (click)="clickDelete()"
-></button>
+  <app-profile-image size="xLarge" class="mb-3" [src]="srcPreview()" />
+  <button
+    pButton
+    icon="fa fa-xmark"
+    [rounded]="true"
+    [raised]="true"
+    severity="danger"
+    class="absolute top-0 right-custom"
+    pTooltip="Excluir"
+    tooltipPosition="right"
+    (click)="clickDelete()"
+  ></button>
 }

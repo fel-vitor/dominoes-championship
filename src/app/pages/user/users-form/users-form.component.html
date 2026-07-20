@@ -1,0 +1,190 @@
+<app-main-header [title]="titlePage" />
+
+<div class="content-page-list users-form">
+  <section class="users-form__header">
+    <div>
+      <h2 class="users-form__title">Usuários</h2>
+
+      <p class="users-form__description">
+        Adicione os usuários que deseja cadastrar. Cada usuário será processado
+        individualmente.
+      </p>
+    </div>
+
+    <p-button
+      type="button"
+      label="Adicionar usuário"
+      [outlined]="true"
+      [disabled]="hasProcessing()"
+      (onClick)="addUser()"
+    />
+  </section>
+
+  @if (!batchStarted()) {
+    @for (row of rows(); track $index; let index = $index) {
+      <form
+        [formGroup]="row.form"
+        class="user-card"
+        [class.user-card--success]="row.status === 'success'"
+        [class.user-card--error]="row.status === 'error'"
+      >
+        <header class="user-card__header">
+          <div class="user-card__identification">
+            <strong>Usuário {{ index + 1 }}</strong>
+
+            <p-tag
+              [value]="getStatusLabel(row.status)"
+              [severity]="getStatusSeverity(row.status)"
+            />
+          </div>
+
+          <p-button
+            type="button"
+            label="Remover"
+            severity="danger"
+            [text]="true"
+            [disabled]="rows().length === 1 || hasProcessing()"
+            (onClick)="removeUser(row.id)"
+          />
+        </header>
+
+        <div class="user-card__content">
+          <div class="user-card__upload">
+            <app-input-file
+              [inputId]="'user-image-' + row.id"
+              label="Upload"
+              [imageSrc]="getImageSrc(row)"
+              (onChangeInput)="showImageCropperDialog($event, row)"
+              (changeDelete)="resetImage(row)"
+            />
+          </div>
+
+          <div class="user-card__fields">
+            <app-input-text
+              formControlName="name"
+              label="Nome"
+              class="flex-1"
+            />
+
+            <app-input-text
+              formControlName="surname"
+              label="Sobrenome"
+              class="flex-1"
+            />
+          </div>
+        </div>
+
+        @if (row.status === "error") {
+          <footer class="user-card__error">
+            <div>
+              <strong>Falha no cadastro</strong>
+
+              <p>
+                {{
+                  row.errorMessage || "Não foi possível cadastrar este usuário."
+                }}
+              </p>
+            </div>
+
+            <p-button
+              type="button"
+              label="Reenviar"
+              severity="danger"
+              [outlined]="true"
+              [disabled]="hasProcessing()"
+              (onClick)="retryUser(row)"
+            />
+          </footer>
+        }
+      </form>
+    }
+  }
+
+  @if (batchStarted()) {
+    <section class="batch-progress">
+      <header class="batch-progress__header">
+        <div>
+          <strong>Progresso do processamento</strong>
+
+          <span> {{ processedCount() }} de {{ totalUsers() }} concluídos </span>
+        </div>
+
+        <strong>{{ progress() }}%</strong>
+      </header>
+
+      <p-progressBar [value]="progress()" />
+
+      <div class="batch-progress__details">
+        <span>Sucesso: {{ successCount() }}</span>
+        <span>Falhas: {{ failedCount() }}</span>
+        <span>Restante: {{ remainingPercentage() }}%</span>
+      </div>
+    </section>
+  }
+
+  @if (failedRows().length && !hasProcessing()) {
+    <section class="failed-users">
+      <header class="failed-users__header">
+        <div>
+          <h3>Usuários que apresentaram falha</h3>
+
+          <p>
+            Você pode reenviar cada usuário separadamente ou tentar reenviar
+            todos.
+          </p>
+        </div>
+
+        <p-button
+          type="button"
+          label="Reenviar todas as falhas"
+          severity="danger"
+          (onClick)="openRetryFailedUsersDialog()"
+        />
+      </header>
+
+      <div class="failed-users__list">
+        @for (row of failedRows(); track row.id) {
+          <div class="failed-user">
+            <div>
+              <strong>{{ getUserDisplayName(row) }}</strong>
+
+              <span>
+                {{ row.errorMessage || "Erro não identificado." }}
+              </span>
+            </div>
+
+            <p-button
+              type="button"
+              label="Reenviar"
+              [outlined]="true"
+              severity="danger"
+              (onClick)="retryUser(row)"
+            />
+          </div>
+        }
+      </div>
+    </section>
+  }
+
+  <footer class="users-form__actions">
+    <p-button
+      type="button"
+      label="Voltar"
+      [text]="true"
+      class="flex-1"
+      styleClass="w-full"
+      routerLink="/user"
+      [disabled]="hasProcessing()"
+    />
+
+    <p-button
+      type="button"
+      [label]="hasProcessing() ? 'Processando usuários' : 'Cadastrar usuários'"
+      [loading]="hasProcessing()"
+      [disabled]="hasProcessing() || pendingCount() === 0"
+      class="flex-1"
+      styleClass="w-full"
+      (onClick)="onSubmit()"
+    />
+  </footer>
+</div>
