@@ -26,13 +26,25 @@
     [rowsPerPageOptions]="[10, 25, 50]"
     [loading]="loading()"
     [showCurrentPageReport]="true"
+    sortField="name"
+    [sortOrder]="1"
     currentPageReportTemplate="Página {first} de {last} ({totalRecords} itens)"
   >
     <ng-template pTemplate="header">
       <tr>
         <th class="w-8rem"></th>
-        <th>Nome</th>
-        <th>Sobrenome</th>
+        <th pSortableColumn="name">
+          <div class="flex align-items-center gap-2">
+            Nome
+            <p-sortIcon field="name" />
+          </div>
+        </th>
+        <th pSortableColumn="surname">
+          <div class="flex align-items-center gap-2">
+            Sobrenome
+            <p-sortIcon field="surname" />
+          </div>
+        </th>
         <th class="w-10rem"></th>
       </tr>
     </ng-template>
