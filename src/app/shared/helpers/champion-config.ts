@@ -4,6 +4,7 @@ export const PLAYERS_TABLE_DEFAULT_QUANT = 4;
 export const PLAYERS_MAX = 48;
 export const STAGES_MAX = 8;
 export const INIT_STEP = 0;
+export const MAX_CONCURRENT_UPLOADS = 3;
 
 export const FIRST_PHASE_TABLES_QUANT = 12;
 export const SECOND_PHASE_TABLES_QUANT = 9;

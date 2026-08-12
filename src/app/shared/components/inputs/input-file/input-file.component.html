@@ -20,7 +20,12 @@
     (change)="changeInput($event)"
   />
 } @else {
-  <app-profile-image size="xLarge" class="mb-3" [src]="srcPreview()" />
+  <app-profile-image
+    size="xLarge"
+    class="mb-3"
+    [isBorderCircle]="isBorderCircle()"
+    [src]="srcPreview()"
+  />
   <button
     pButton
     icon="fa fa-xmark"

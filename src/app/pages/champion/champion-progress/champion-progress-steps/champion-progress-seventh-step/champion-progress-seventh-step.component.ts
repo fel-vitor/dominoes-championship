@@ -11,6 +11,7 @@ import type {
   StagesInterface,
   TablesInterface,
 } from '@core/interfaces/champion';
+import { FileInterface } from '@core/interfaces/file';
 import type { ToastInterface } from '@core/interfaces/toats';
 import { ChampionStageSummaryComponent } from '@shared/components/champion-stage-summary/champion-stage-summary.component';
 import { DeskCardComponent } from '@shared/components/desk-card/desk-card.component';
@@ -40,6 +41,7 @@ export class ChampionProgressSeventhStepComponent {
   protected onDrawChange = output<StagesInterface>();
   public gridData = input.required<TablesInterface>();
   public players = input.required<Array<PlayerInterface[]>>();
+  public sponsors = input<FileInterface[]>([]);
 
   protected drawButtonDisabled = computed(() => {
     if (this.gridData()?.status !== 'START') {

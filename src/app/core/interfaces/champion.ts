@@ -1,3 +1,4 @@
+import { FileInterface } from './file';
 import type { UserInterface } from './user';
 
 export interface ChampionInterface {
@@ -8,6 +9,7 @@ export interface ChampionInterface {
   players: PlayerInterface[];
   stages: StagesInterface;
   stage: number;
+  sponsors?: FileInterface[];
 }
 
 export type PlayerInterface = UserInterface & {

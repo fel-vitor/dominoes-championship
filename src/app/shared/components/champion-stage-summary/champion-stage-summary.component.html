@@ -1,16 +1,16 @@
 <app-main-header title="Resumo" />
-<div class="flex gap-3">
+<div class="flex gap-3 mb-5">
   <div
     class="w-full flex flex-column border-2 border-dashed border-round p-3 gap-3 border-red-500 bg-red-100"
   >
     <h5 class="title mb-3 text-center">Eliminados</h5>
     <div class="w-full flex flex-wrap gap-3">
       @for (item of playersEliminated(); track $index) {
-      <p-chip
-        [label]="item.name + (item.surname ? item.surname : '')"
-        [image]="item?.image?.url"
-        icon="fa fa-user"
-      />
+        <p-chip
+          [label]="item.name + (item.surname ? item.surname : '')"
+          [image]="item?.image?.url"
+          icon="fa fa-user"
+        />
       }
     </div>
   </div>
@@ -21,31 +21,43 @@
     <h5 class="title mb-3 text-center">{{ titleClassified() }}</h5>
     <div class="w-full flex flex-wrap gap-3">
       @for (item of playersClassifieds(); track $index) {
-      <p-chip
-        [label]="item.name + (item.surname ? item.surname : '')"
-        [image]="item?.image?.url"
-        icon="fa fa-user"
-      />
+        <p-chip
+          [label]="item.name + (item.surname ? item.surname : '')"
+          [image]="item?.image?.url"
+          icon="fa fa-user"
+        />
       }
     </div>
   </div>
 
-  @if(playersClassifiedSkip()?.length) {
-  <p-divider layout="vertical" />
+  @if (playersClassifiedSkip()?.length) {
+    <p-divider layout="vertical" />
 
-  <div
-    class="w-full flex flex-column border-2 border-dashed border-round p-3 gap-3 border-yellow-500 bg-yellow-100"
-  >
-    <h5 class="title mb-3 text-center">{{ titleClassifiedSkip() }}</h5>
-    <div class="w-full flex flex-wrap gap-3">
-      @for (item of playersClassifiedSkip(); track $index) {
-      <p-chip
-        [label]="item.name + (item.surname ? item.surname : '')"
-        [image]="item?.image?.url"
-        icon="fa fa-user"
-      />
-      }
+    <div
+      class="w-full flex flex-column border-2 border-dashed border-round p-3 gap-3 border-yellow-500 bg-yellow-100"
+    >
+      <h5 class="title mb-3 text-center">{{ titleClassifiedSkip() }}</h5>
+      <div class="w-full flex flex-wrap gap-3">
+        @for (item of playersClassifiedSkip(); track $index) {
+          <p-chip
+            [label]="item.name + (item.surname ? item.surname : '')"
+            [image]="item?.image?.url"
+            icon="fa fa-user"
+          />
+        }
+      </div>
     </div>
-  </div>
   }
 </div>
+
+@if (isSponsorsList()) {
+  <app-main-header title="Patrocinadores" />
+
+  <div
+    class="flex py-2 px-5 sticky bottom-0 bg-white shadow-3 my-5 gap-5 align-item-center justify-content-center"
+  >
+    @for (item of sponsorsList(); track $index) {
+      <img [src]="item.url" alt="" width="100px" />
+    }
+  </div>
+}

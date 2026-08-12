@@ -14,8 +14,10 @@ import {
 } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import type { ChampionInterface } from '@core/interfaces/champion';
+import { FileInterface } from '@core/interfaces/file';
 import type { UserInterface } from '@core/interfaces/user';
 import { ChampionStorageService } from '@core/services/champion-storage.service';
+import { UploadService } from '@core/services/upload.service';
 import { UserStorageService } from '@core/services/user-storage.service';
 import { InputTextComponent } from '@shared/components/inputs/input-text/input-text.component';
 import { MainHeaderComponent } from '@shared/components/main-header/main-header.component';
@@ -26,6 +28,7 @@ import {
   FIFTH_PHASE_TABLES_QUANT,
   FIRST_PHASE_TABLES_QUANT,
   FOURTH_PHASE_TABLES_QUANT,
+  MAX_CONCURRENT_UPLOADS,
   NINTH_PHASE_TABLES_QUANT,
   PLAYERS_MAX,
   SECOND_PHASE_TABLES_QUANT,
@@ -40,6 +43,8 @@ import { CheckboxModule } from 'primeng/checkbox';
 import { ChipModule } from 'primeng/chip';
 import { InputTextModule } from 'primeng/inputtext';
 import { MultiSelectModule } from 'primeng/multiselect';
+import { finalize, from, map, mergeMap, take, toArray } from 'rxjs';
+import { ChampionSponsorsInputComponent } from '../champion-sponsors-input/champion-sponsors-input.component';
 
 @Component({
   selector: 'app-champion-form',
@@ -57,6 +62,7 @@ import { MultiSelectModule } from 'primeng/multiselect';
     NgClass,
     ChipModule,
     RouterLink,
+    ChampionSponsorsInputComponent,
   ],
   styles: `
     :host {
@@ -73,12 +79,15 @@ export class ChampionFormComponent extends BaseFormDirective {
   private userStorageService = inject(UserStorageService);
   private championStorageService = inject(ChampionStorageService);
   private router = inject(Router);
+  private readonly uploadService = inject(UploadService);
 
   override model: UntypedFormGroup = this.getModel();
   protected loading = signal(false);
+  protected sponsorsList = signal<string[]>([]);
   protected userList = toSignal(this.userStorageService.get());
 
   protected readonly PLAYERS_MAX = PLAYERS_MAX;
+  protected readonly MAX_CONCURRENT_UPLOADS = MAX_CONCURRENT_UPLOADS;
 
   private getModel() {
     return this.build.group({
@@ -88,6 +97,7 @@ export class ChampionFormComponent extends BaseFormDirective {
       players: ['', [Validators.required]],
       tournamentPhase: ['FIRST_PHASE'],
       stage: [0],
+      sponsors: this.build.control<FileInterface[]>([]),
     });
   }
 
@@ -100,7 +110,76 @@ export class ChampionFormComponent extends BaseFormDirective {
     return this.model.controls;
   }
 
+  protected setSponsors(sponsors: string[]) {
+    this.sponsorsList.set(sponsors);
+  }
+
   override submit(): void {
+    this.model.markAllAsTouched();
+
+    if (this.model.invalid || this.loading()) {
+      return;
+    }
+
+    if (this.sponsorsList().length) {
+      this.saveChampionWithSponsors();
+      return;
+    }
+
+    this.saveChampion();
+  }
+
+  private saveChampionWithSponsors(): void {
+    const sponsors = this.sponsorsList();
+
+    if (!sponsors.length) {
+      this.saveChampion();
+      return;
+    }
+
+    this.loading.set(true);
+
+    from(sponsors)
+      .pipe(
+        mergeMap(
+          (base64) => this.uploadSponsor(base64),
+          MAX_CONCURRENT_UPLOADS,
+        ),
+        toArray(),
+        take(1),
+        finalize(() => this.loading.set(false)),
+      )
+      .subscribe({
+        next: (uploadedSponsors) => {
+          this.model.patchValue({
+            sponsors: uploadedSponsors,
+          });
+
+          this.saveChampion();
+        },
+        error: () => {
+          this.showToast({
+            severity: 'error',
+            summary: 'Erro',
+            detail: 'Não foi possível salvar as imagens dos patrocinadores.',
+          });
+        },
+      });
+  }
+
+  private uploadSponsor(base64: string) {
+    return this.uploadService.upload(base64).pipe(
+      take(1),
+      map(
+        (response): FileInterface => ({
+          url: response.secure_url,
+          id: response.public_id,
+        }),
+      ),
+    );
+  }
+
+  private saveChampion() {
     this.championStorageService.post(this.prepareData());
     this.showToast({
       severity: 'success',

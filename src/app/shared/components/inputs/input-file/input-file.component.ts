@@ -31,6 +31,7 @@ export class InputFileComponent {
   public icon = input('fa fa-cloud-arrow-up');
   public iconVisible = input(true);
   public imageSrc = input<FileInterface | string>('');
+  public isBorderCircle = input<boolean>(true);
   protected onChangeInput = output<Event>();
   protected changeDelete = output();
 

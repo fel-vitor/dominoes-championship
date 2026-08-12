@@ -1,9 +1,24 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
-import type { PlayerInterface, StagesInterface, TablesInterface } from '@core/interfaces/champion';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  inject,
+  input,
+  output,
+} from '@angular/core';
+import type {
+  PlayerInterface,
+  StagesInterface,
+  TablesInterface,
+} from '@core/interfaces/champion';
+import { FileInterface } from '@core/interfaces/file';
 import type { ToastInterface } from '@core/interfaces/toats';
 import { ChampionStageSummaryComponent } from '@shared/components/champion-stage-summary/champion-stage-summary.component';
 import { DeskCardComponent } from '@shared/components/desk-card/desk-card.component';
-import { FIRST_PHASE_TABLES_QUANT, isFirstPhaseValid } from '@shared/helpers/champion-config';
+import {
+  FIRST_PHASE_TABLES_QUANT,
+  isFirstPhaseValid,
+} from '@shared/helpers/champion-config';
 import { createEmptyArrays } from '@shared/utils/functions';
 import { MessageService } from 'primeng/api';
 import { ButtonDirective } from 'primeng/button';
@@ -12,106 +27,112 @@ import { RippleModule } from 'primeng/ripple';
 type DrawChangeDTO = Pick<StagesInterface, 'firstPhase'>;
 
 @Component({
-	selector: 'app-champion-progress-first-step',
-	standalone: true,
-	imports: [ButtonDirective, RippleModule, DeskCardComponent, ChampionStageSummaryComponent],
-	templateUrl: './champion-progress-first-step.component.html',
-	changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-champion-progress-first-step',
+  standalone: true,
+  imports: [
+    ButtonDirective,
+    RippleModule,
+    DeskCardComponent,
+    ChampionStageSummaryComponent,
+  ],
+  templateUrl: './champion-progress-first-step.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChampionProgressFirstStepComponent {
-	private messageService = inject(MessageService);
+  private messageService = inject(MessageService);
 
-	protected onNextChange = output();
-	protected onUpdateResult = output<StagesInterface>();
-	protected onDrawChange = output<StagesInterface>();
-	public gridData = input.required<TablesInterface>();
-	public players = input<PlayerInterface[]>([]);
+  protected onNextChange = output();
+  protected onUpdateResult = output<StagesInterface>();
+  protected onDrawChange = output<StagesInterface>();
+  public gridData = input.required<TablesInterface>();
+  public players = input<PlayerInterface[]>([]);
+  public sponsors = input<FileInterface[]>([]);
 
-	protected drawButtonDisabled = computed(() => {
-		if (this.gridData()?.status !== 'START') {
-			return true;
-		}
-		return false;
-	});
+  protected drawButtonDisabled = computed(() => {
+    if (this.gridData()?.status !== 'START') {
+      return true;
+    }
+    return false;
+  });
 
-	protected nextChange() {
-		if (this.logicNextValid().isValid) {
-			this.onNextChange.emit();
-		} else {
-			this.showToast({
-				severity: 'warn',
-				summary: 'Alerta',
-				detail: this.logicNextValid().message,
-			});
-		}
-	}
+  protected nextChange() {
+    if (this.logicNextValid().isValid) {
+      this.onNextChange.emit();
+    } else {
+      this.showToast({
+        severity: 'warn',
+        summary: 'Alerta',
+        detail: this.logicNextValid().message,
+      });
+    }
+  }
 
-	private logicNextValid() {
-		const dto = {
-			isValid: false,
-			message: '',
-		};
+  private logicNextValid() {
+    const dto = {
+      isValid: false,
+      message: '',
+    };
 
-		if (this.gridData()?.status === 'START') {
-			dto.message = 'Efetue o sorteio para poder prosseguir';
-		} else if (!isFirstPhaseValid(this.gridData())) {
-			dto.message = 'Elimine 01 jogador de cada mesa para poder prosseguir';
-		} else {
-			dto.isValid = true;
-		}
+    if (this.gridData()?.status === 'START') {
+      dto.message = 'Efetue o sorteio para poder prosseguir';
+    } else if (!isFirstPhaseValid(this.gridData())) {
+      dto.message = 'Elimine 01 jogador de cada mesa para poder prosseguir';
+    } else {
+      dto.isValid = true;
+    }
 
-		return dto;
-	}
+    return dto;
+  }
 
-	protected updateResult(data: Array<PlayerInterface[]>) {
-		const dto: DrawChangeDTO = {
-			firstPhase: {
-				...this.gridData(),
-				tables: data ? data : this.gridData().tables,
-			},
-		};
-		this.onUpdateResult.emit(dto as StagesInterface);
-	}
+  protected updateResult(data: Array<PlayerInterface[]>) {
+    const dto: DrawChangeDTO = {
+      firstPhase: {
+        ...this.gridData(),
+        tables: data ? data : this.gridData().tables,
+      },
+    };
+    this.onUpdateResult.emit(dto as StagesInterface);
+  }
 
-	protected eliminatePlayer(id: number, data: PlayerInterface) {
-		this.gridData().tables[id].map((player) => {
-			if (player.uuid === data.uuid) {
-				player.status = 'ELIMINATED';
-			} else {
-				player.status = 'CLASSIFIED';
-			}
-			return player;
-		});
-		this.updateResult(this.gridData().tables);
-	}
+  protected eliminatePlayer(id: number, data: PlayerInterface) {
+    this.gridData().tables[id].map((player) => {
+      if (player.uuid === data.uuid) {
+        player.status = 'ELIMINATED';
+      } else {
+        player.status = 'CLASSIFIED';
+      }
+      return player;
+    });
+    this.updateResult(this.gridData().tables);
+  }
 
-	protected generateDraw() {
-		if (!this.drawButtonDisabled()) {
-			const dto: DrawChangeDTO = {
-				firstPhase: this.distributePlayers(),
-			};
-			this.onDrawChange.emit(dto as StagesInterface);
-		}
-	}
+  protected generateDraw() {
+    if (!this.drawButtonDisabled()) {
+      const dto: DrawChangeDTO = {
+        firstPhase: this.distributePlayers(),
+      };
+      this.onDrawChange.emit(dto as StagesInterface);
+    }
+  }
 
-	private distributePlayers(): TablesInterface {
-		const dto: TablesInterface = {
-			tables: createEmptyArrays(FIRST_PHASE_TABLES_QUANT),
-			status: 'IN_PROGRESS',
-		};
-		this.players()
-			.sort(() => Math.random() - 0.5)
-			.forEach((player, index) =>
-				dto.tables[index % dto.tables.length].push({
-					...player,
-					status: 'IN_PROGRESS',
-				}),
-			);
+  private distributePlayers(): TablesInterface {
+    const dto: TablesInterface = {
+      tables: createEmptyArrays(FIRST_PHASE_TABLES_QUANT),
+      status: 'IN_PROGRESS',
+    };
+    this.players()
+      .sort(() => Math.random() - 0.5)
+      .forEach((player, index) =>
+        dto.tables[index % dto.tables.length].push({
+          ...player,
+          status: 'IN_PROGRESS',
+        }),
+      );
 
-		return dto;
-	}
+    return dto;
+  }
 
-	private showToast(data: ToastInterface) {
-		this.messageService.add(data);
-	}
+  private showToast(data: ToastInterface) {
+    this.messageService.add(data);
+  }
 }

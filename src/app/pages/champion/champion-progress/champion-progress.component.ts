@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   inject,
   input,
@@ -77,6 +78,8 @@ export class ChampionProgressComponent implements OnInit {
   public gridData = signal<ChampionInterface | null>(null);
 
   protected active = signal(this.INIT_STEP);
+
+  protected sponsorsList = computed(() => this.gridData()?.sponsors ?? []);
 
   ngOnInit(): void {
     this.setData();

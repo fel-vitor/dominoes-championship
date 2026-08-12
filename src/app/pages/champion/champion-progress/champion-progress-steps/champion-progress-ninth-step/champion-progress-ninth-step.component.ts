@@ -14,7 +14,9 @@ import type {
   StagesInterface,
   TablesInterface,
 } from '@core/interfaces/champion';
+import { FileInterface } from '@core/interfaces/file';
 import type { ToastInterface } from '@core/interfaces/toats';
+import { MainHeaderComponent } from '@shared/components/main-header/main-header.component';
 import { ProfileImageComponent } from '@shared/components/profile-image/profile-image.component';
 import { WinnerCardComponent } from '@shared/components/winner-card/winner-card.component';
 import {
@@ -39,6 +41,7 @@ type DrawChangeDTO = Pick<StagesInterface, 'ninthPhase'>;
     WinnerCardComponent,
     TooltipModule,
     NgClass,
+    MainHeaderComponent,
   ],
   templateUrl: './champion-progress-ninth-step.component.html',
   styles: `
@@ -61,6 +64,9 @@ export class ChampionProgressNinthStepComponent implements OnInit {
   protected onDrawChange = output<StagesInterface>();
   public gridData = input.required<TablesInterface>();
   public players = input.required<Array<PlayerInterface[]>>();
+  public sponsors = input<FileInterface[]>([]);
+
+  protected isSponsorsList = computed(() => this.sponsors().length);
 
   public playerWinner = computed(() => {
     const players = this.gridData().tables.flatMap((res) =>

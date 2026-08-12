@@ -24,13 +24,18 @@
       >
         <ng-template let-value pTemplate="selectedItems">
           @for (option of value; track $index) {
-          <div class="inline-flex align-items-center gap-2 px-1">
-            <div>
-              {{ option.name }}@if(option.surname){ {{ option.surname }}},
+            <div class="inline-flex align-items-center gap-2 px-1">
+              <div>
+                {{ option.name }}
+                @if (option.surname) {
+                  {{ option.surname }}
+                }
+                ,
+              </div>
             </div>
-          </div>
-          } @if (!value || value.length === 0) {
-          <span>Selecione os jogadores</span>
+          }
+          @if (!value || value.length === 0) {
+            <span>Selecione os jogadores</span>
           }
         </ng-template>
         <ng-template let-user pTemplate="item">
@@ -62,7 +67,7 @@
         [ngClass]="{
           'text-red-600':
             controls['players'].value &&
-            controls['players'].value.length > PLAYERS_MAX
+            controls['players'].value.length > PLAYERS_MAX,
         }"
       >
         <strong
@@ -70,6 +75,8 @@
         >
       </p>
     </div>
+
+    <app-champion-sponsors-input (sponsorsChange)="setSponsors($event)" />
 
     <p-button
       label="Salvar"
@@ -84,16 +91,18 @@
       [subheader]="controls['description'].value ?? ''"
     >
       @if (playersValues) {
-      <p class="mb-3">Jogadores cadastrado:</p>
+        <p class="mb-3">Jogadores cadastrado:</p>
       }
       <div class="flex flex-wrap gap-3">
         @for (item of playersValues; track $index) {
-        <p-chip
-          [label]="item.name + (item.surname ? item.surname : '')"
-          [image]="item?.image?.url"
-          icon="fa fa-user"
-          [styleClass]="$index + 1 > PLAYERS_MAX ? 'bg-red-400 text-white' : ''"
-        />
+          <p-chip
+            [label]="item.name + (item.surname ? item.surname : '')"
+            [image]="item?.image?.url"
+            icon="fa fa-user"
+            [styleClass]="
+              $index + 1 > PLAYERS_MAX ? 'bg-red-400 text-white' : ''
+            "
+          />
         }
       </div>
     </p-card>

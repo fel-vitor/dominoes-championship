@@ -61,3 +61,15 @@
     </div>
   </div>
 </div>
+
+@if (isSponsorsList()) {
+  <app-main-header title="Patrocinadores" />
+
+  <div
+    class="flex py-2 px-5 sticky bottom-0 bg-white shadow-3 my-5 gap-5 align-item-center justify-content-center"
+  >
+    @for (item of sponsors(); track $index) {
+      <img [src]="item.url" alt="" width="100px" />
+    }
+  </div>
+}

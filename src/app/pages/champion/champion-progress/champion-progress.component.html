@@ -5,6 +5,7 @@
         <app-champion-progress-first-step
           [gridData]="gridData()!.stages.firstPhase"
           [players]="gridData()!.players"
+          [sponsors]="sponsorsList()"
           (onDrawChange)="generateDraw($event)"
           (onUpdateResult)="stagesUpdateResult($event)"
           (onNextChange)="logicNext()"
@@ -16,6 +17,7 @@
         <app-champion-progress-second-step
           [gridData]="gridData()!.stages.secondPhase"
           [players]="gridData()!.stages.firstPhase.tables"
+          [sponsors]="sponsorsList()"
           (onPrevChange)="prev()"
           (onDrawChange)="generateDraw($event)"
           (onUpdateResult)="stagesUpdateResult($event)"
@@ -28,6 +30,7 @@
         <app-champion-progress-third-step
           [gridData]="gridData()!.stages.thirdPhase"
           [players]="gridData()!.stages.secondPhase.tables"
+          [sponsors]="sponsorsList()"
           (onPrevChange)="prev()"
           (onDrawChange)="generateDraw($event)"
           (onUpdateResult)="stagesUpdateResult($event)"
@@ -41,6 +44,7 @@
           [gridData]="gridData()!.stages.fourthPhase"
           [players]="gridData()!.stages.thirdPhase.tables"
           [previousStep]="gridData()!.stages.thirdPhase"
+          [sponsors]="sponsorsList()"
           (onPrevChange)="prev()"
           (onDrawChange)="generateDraw($event)"
           (onUpdateResult)="stagesUpdateResult($event)"
@@ -54,6 +58,7 @@
           [gridData]="gridData()!.stages.fifthPhase"
           [players]="gridData()!.stages.fourthPhase.tables"
           [previousStep]="gridData()!.stages.thirdPhase"
+          [sponsors]="sponsorsList()"
           (onPrevChange)="prev()"
           (onDrawChange)="generateDraw($event)"
           (onUpdateResult)="stagesUpdateResult($event)"
@@ -67,6 +72,7 @@
           [gridData]="gridData()!.stages.sixthPhase"
           [players]="gridData()!.stages.fifthPhase.tables"
           [previousStep]="gridData()!.stages.fifthPhase"
+          [sponsors]="sponsorsList()"
           (onPrevChange)="prev()"
           (onDrawChange)="generateDraw($event)"
           (onUpdateResult)="stagesUpdateResult($event)"
@@ -79,6 +85,7 @@
         <app-champion-progress-seventh-step
           [gridData]="gridData()!.stages.seventhPhase"
           [players]="gridData()!.stages.sixthPhase.tables"
+          [sponsors]="sponsorsList()"
           (onPrevChange)="prev()"
           (onDrawChange)="generateDraw($event)"
           (onUpdateResult)="stagesUpdateResult($event)"
@@ -91,6 +98,7 @@
         <app-champion-progress-eighth-step
           [gridData]="gridData()!.stages.eighthPhase"
           [players]="gridData()!.stages.seventhPhase.tables"
+          [sponsors]="sponsorsList()"
           (onPrevChange)="prev()"
           (onDrawChange)="generateDraw($event, true)"
           (onUpdateResult)="stagesUpdateResult($event)"
@@ -103,6 +111,7 @@
         <app-champion-progress-ninth-step
           [gridData]="gridData()!.stages.ninthPhase"
           [players]="gridData()!.stages.eighthPhase.tables"
+          [sponsors]="sponsorsList()"
           (onPrevChange)="prev()"
           (onDrawChange)="generateDraw($event, true)"
           (onUpdateResult)="stagesUpdateResult($event)"

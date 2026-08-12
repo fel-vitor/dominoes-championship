@@ -1,0 +1,21 @@
+<label>Patrocinadores</label>
+
+<div class="images-grid">
+  @for (item of sponsors(); track $index) {
+    <app-input-file
+      [inputId]="'user-image'"
+      label="Upload"
+      [imageSrc]="item"
+      [isBorderCircle]="false"
+      (changeDelete)="removeSponsor($index)"
+    />
+  }
+
+  @if (isAddSponsors()) {
+    <app-input-file
+      [inputId]="'user-image'"
+      label="Upload"
+      (onChangeInput)="showImageCropperDialog($event)"
+    />
+  }
+</div>

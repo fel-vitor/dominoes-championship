@@ -22,7 +22,6 @@ import { ImageCropperDialogComponent } from '@shared/components/dialog/image-cro
 import { InputFileComponent } from '@shared/components/inputs/input-file/input-file.component';
 import { InputTextComponent } from '@shared/components/inputs/input-text/input-text.component';
 import { MainHeaderComponent } from '@shared/components/main-header/main-header.component';
-import { ProfileImageComponent } from '@shared/components/profile-image/profile-image.component';
 import { BaseFormDirective } from '@shared/directives/base-form.directive';
 import { DIALOG_CONFIG, DIALOG_TEMPLATE } from '@shared/helpers/dialog-config';
 import { ButtonModule } from 'primeng/button';
@@ -38,7 +37,6 @@ import { finalize, take } from 'rxjs';
     InputTextComponent,
     ReactiveFormsModule,
     ButtonModule,
-    ProfileImageComponent,
     FileUploadModule,
     InputFileComponent,
     RouterLink,

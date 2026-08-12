@@ -1,43 +1,63 @@
 :host {
   width: 100%;
   max-width: 700px;
-  height: auto;
+  height: 150px;
   position: relative;
-  box-shadow: 0px 1px 8px rgba(0, 0, 0, 0.08), 0px 3px 4px rgba(0, 0, 0, 0.1),
+  box-shadow:
+    0px 1px 8px rgba(0, 0, 0, 0.08),
+    0px 3px 4px rgba(0, 0, 0, 0.1),
     0px 1px 4px -1px rgba(0, 0, 0, 0.1);
   padding: 0.5rem 1rem;
   border-radius: 0.2rem;
   cursor: pointer;
   overflow: hidden;
-  padding-left: 4rem;
+  padding-left: 8rem;
 }
 
 .container-icon {
   position: absolute;
-  left: -5%;
-  top: -40%;
+  left: -100px;
+  top: -30px;
   aspect-ratio: 1/1;
-  height: 150%;
+  height: 200px;
   border-radius: 100%;
-  display: flex;
-  align-items: flex-end;
-  justify-content: flex-end;
+  // display: flex;
+  // align-items: flex-end;
+  // justify-content: flex-end;
   background-color: var(--primary-color);
   color: var(--primary-color-text);
-  font-size: 3rem;
+  font-size: 6rem;
   overflow: hidden;
-  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.03), 0px 0px 2px rgba(0, 0, 0, 0.06),
+  box-shadow:
+    0px 4px 10px rgba(0, 0, 0, 0.03),
+    0px 0px 2px rgba(0, 0, 0, 0.06),
     0px 2px 6px rgba(0, 0, 0, 0.12);
+}
+
+.container-info {
+  padding-right: 100px;
+  height: 100%;
+  overflow-y: auto;
 }
 
 i {
   position: absolute;
+  left: 50px;
+  top: 50px;
 }
 
 button {
   position: absolute;
   right: 0;
   bottom: 0;
+  padding-right: 2rem;
   height: 100%;
   border-radius: 0px !important;
+}
+
+.img-sponsor {
+  width: 30px;
+  height: 30px;
+  margin-right: 0.8rem;
+  margin-top: 0.5rem;
 }
